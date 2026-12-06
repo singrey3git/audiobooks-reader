@@ -196,6 +196,7 @@
       <button id="zoomOut" title="Отдалить">−</button>
       <button id="zoomIn" title="Приблизить">+</button>
       <button id="fitAll">Показать все</button>
+      <button id="resetPos" title="Вернуть плашки книг и полосы авторов на базовые места">↺ Базовые позиции</button>
       <span class="hint" id="hint">колесо / щипок — масштаб · перетаскивание — сдвиг</span>
       <span class="spacer"></span>
       <button id="filterBtn">Авторы и книги ▾</button>
@@ -727,6 +728,11 @@ function fitAll() {
 document.getElementById('zoomIn').onclick = () => setScale(scale * 1.6);
 document.getElementById('zoomOut').onclick = () => setScale(scale / 1.6);
 document.getElementById('fitAll').onclick = fitAll;
+document.getElementById('resetPos').onclick = () => {
+  chipOv = {}; saveChips();
+  order = { up: [], down: [] }; normalizeOrder(); saveOrder();
+  renderTimeline(); fitAll();
+};
 
 viewport.addEventListener('wheel', e => {
   if (isH() && Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey) return;   // горизонтальный свайп — обычная прокрутка
