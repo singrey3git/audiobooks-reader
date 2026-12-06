@@ -135,6 +135,7 @@
     cursor: pointer;
   }
   #book.highlight-mode { cursor: text; }
+  #book:not(.highlight-mode) .word { cursor: pointer; }
   #extraControls { display: flex; gap: 20px; align-items: center; margin-top: 10px; font-size: 13px; flex-wrap: wrap; }
   #extraControls label { display: flex; align-items: center; gap: 6px; }
 
@@ -526,6 +527,14 @@ function wordIndexFromNode(node) {
   return null;
 }
 
+function seekToWord(idx) {
+  if (currentChapter < 0) return;
+  const w = manifest.chapters[currentChapter].words[idx];
+  if (!w || typeof w.start !== 'number') return;
+  audioEl.currentTime = Math.max(0, w.start - 0.03);
+  audioEl.play().catch(() => {});
+}
+
 function showNotePopup() {
   noteText.value = pendingAnnotation.note || '';
   document.querySelectorAll('.colorSwatch').forEach(sw => {
@@ -597,6 +606,7 @@ function handleWordClick(e) {
   if (selection && !selection.isCollapsed) return; // это было выделение, не клик
   const idx = wordIndexFromNode(e.target);
   if (idx === null) return;
+  if (!highlightModeOn) { seekToWord(idx); return; }   // без маркера клик по слову — воспроизведение отсюда
   const ann = findAnnotationForIndex(idx);
   if (!ann) return;
   pendingAnnotation = Object.assign({}, ann);
