@@ -568,7 +568,7 @@ function renderTimeline() {
     }
 
     items.forEach(({ b, p, start, lane, len }) => {
-      const tip = `${b.title} — ${b._d.label}${b.link ? '' : ' (ещё не озвучена)'}${b.note ? '\n' + b.note : ''}\n(плашку можно перетащить мышью)`;
+      const tip = `${b.title} — ${b._d.label}${b.link ? '' : ' (ещё не озвучена)'}${b.note ? '\n' + b.note : ''}\n(плашку можно двигать вверх-вниз)`;
       const showYr = lane >= 0 && scale >= 20;
       const dot = put('dot' + (lane < 0 ? ' small' : '') + (showYr ? ' yr' : '') + (b.link ? '' : ' soon-dot'), holder, p, cc(BARH, 0));
       if (showYr) dot.textContent = String(b._d.year).slice(-2).padStart(2, '0');
@@ -579,7 +579,7 @@ function renderTimeline() {
       }
       const w = isH() ? CHIP_H : chipW(b);                  // размер плашки поперёк оси
       const ov = chipOv[bookKey(b)];
-      const dOut = ov ? ov.o : 0, dMain = ov ? ov.dm * scale : 0;
+      const dOut = ov ? ov.o : 0, dMain = 0;
       const oIn = HEAD + STEM + lane * laneH + dOut;        // внутренний край плашки, отступ наружу от начала дорожки
       const cStart = start + dMain;
       const mainSz = isH() ? len : CHIP_H;
@@ -627,9 +627,9 @@ function attachChipDrag(chip, b, side, stems) {
   const begin = () => { drag.on = true; chip.classList.add('dragging'); stems.forEach(s => s.style.visibility = 'hidden'); };
   chip.addEventListener('pointermove', e => {
     if (!drag) return;
-    drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+    drag.dx = isH() ? 0 : e.clientX - drag.x; drag.dy = isH() ? e.clientY - drag.y : 0;   // только поперёк оси времени
     if (!drag.on) {
-      if (e.pointerType === 'touch') { if (Math.hypot(drag.dx, drag.dy) > 8) { clearTimeout(drag.timer); drag = null; } return; }
+      if (e.pointerType === 'touch') { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { clearTimeout(drag.timer); drag = null; } return; }
       if (Math.hypot(drag.dx, drag.dy) < 4) return;
       begin();
     }
@@ -643,7 +643,7 @@ function attachChipDrag(chip, b, side, stems) {
     justDragged = true; setTimeout(() => { justDragged = false; }, 0);
     const dMain = isH() ? d.dx : d.dy, dCross = isH() ? d.dy : d.dx;
     const k = bookKey(b), old = chipOv[k] || { o: 0, dm: 0 };
-    const o = old.o + (side === 'down' ? dCross : -dCross), dm = old.dm + dMain / scale;
+    const o = old.o + (side === 'down' ? dCross : -dCross), dm = 0;
     if (Math.abs(o) < 14 && Math.abs(dm * scale) < 14) delete chipOv[k];      // рядом со своим местом — вернуть на место
     else chipOv[k] = { o: Math.round(o), dm: +dm.toFixed(4) };
     saveChips();
