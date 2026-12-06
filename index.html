@@ -133,7 +133,13 @@
     box-shadow: 0 0 0 1px var(--c);
     z-index: 3;
   }
+  .dot.yr { width: 20px; height: 20px; margin: -10px 0 0 -10px; color: #fff; font: 600 8.5px/16px sans-serif;
+    text-align: center; letter-spacing: -.2px; user-select: none; }
+  .dot.yr.soon-dot { color: var(--c); }
   .dot.small { cursor: pointer; }
+  .chip.dragging { z-index: 9; box-shadow: 0 6px 16px rgba(0,0,0,.28); cursor: grabbing; opacity: .95; }
+  .chip.moved { box-shadow: 0 0 0 1px var(--c); }
+  .chip { touch-action: pan-x pan-y; }
   .dot.small:hover { transform: scale(1.35); }
   .dot.soon-dot { background: #fff; box-shadow: 0 0 0 1.5px var(--c); }
 
@@ -208,131 +214,9 @@
 
 <div id="listWrap" class="hidden"><div class="book-list" id="bookList"></div></div>
 
+<script src="data.js"></script>
 <script>
-// ===============================================================
-// ДАННЫЕ
-// ---------------------------------------------------------------
-// Авторы: born/died — "1899", "1899-04" или "1899-04-22".
-// Без died автор считается живущим (полоса жизни идёт до сегодняшнего дня).
-// ===============================================================
-// group — необязательная подборка («слой»), которую можно включать и выключать целиком.
-const CANON = "Русский канон XIX века";
-const authors = {
-  pushkin:    { name: "Александр Пушкин",   born: "1799-06-06", died: "1837-02-10", group: CANON },
-  gogol:      { name: "Николай Гоголь",     born: "1809-04-01", died: "1852-03-04", group: CANON },
-  dostoevsky: { name: "Фёдор Достоевский",  born: "1821-11-11", died: "1881-02-09", group: CANON },
-  tolstoy:    { name: "Лев Толстой",        born: "1828-09-09", died: "1910-11-20", group: CANON },
-  chekhov:    { name: "Антон Чехов",        born: "1860-01-29", died: "1904-07-15", group: CANON },
-  austen:  { name: "Джейн Остин",      born: "1775-12-16", died: "1817-07-18" },
-  bryusov: { name: "Валерий Брюсов",   born: "1873-12-13", died: "1924-10-09" },
-  nabokov: { name: "Владимир Набоков", born: "1899-04-22", died: "1977-07-02" },
-};
-
-// Книги: author — ключ из authors; date — год первой публикации
-// ("1910" | "1910-05" | "1910-05-17"). Без link — серая плашка «ещё не озвучена».
-// cover необязателен (виден в режиме «Список»).
-const books = [
-  // --- Русский канон XIX века (пока без озвучки) ---
-  { title: "«Руслан и Людмила»", author: "pushkin", date: "1820" },
-  { title: "«Кавказский пленник»", author: "pushkin", date: "1822" },
-  { title: "«Бахчисарайский фонтан»", author: "pushkin", date: "1824" },
-  { title: "«Цыганы»", author: "pushkin", date: "1827" },
-  { title: "«Полтава»", author: "pushkin", date: "1829" },
-  { title: "«Борис Годунов»", author: "pushkin", date: "1831" },
-  { title: "«Повести Белкина»", author: "pushkin", date: "1831" },
-  { title: "«Евгений Онегин»", author: "pushkin", date: "1833" },
-  { title: "«Пиковая дама»", author: "pushkin", date: "1834" },
-  { title: "«Сказка о рыбаке и рыбке»", author: "pushkin", date: "1835" },
-  { title: "«Капитанская дочка»", author: "pushkin", date: "1836" },
-  { title: "«Медный всадник»", author: "pushkin", date: "1837" },
-  { title: "«Дубровский»", author: "pushkin", date: "1841" },
-  { title: "«Вечера на хуторе близ Диканьки»", author: "gogol", date: "1831" },
-  { title: "«Миргород»", author: "gogol", date: "1835" },
-  { title: "«Тарас Бульба»", author: "gogol", date: "1835" },
-  { title: "«Невский проспект»", author: "gogol", date: "1835" },
-  { title: "«Ревизор»", author: "gogol", date: "1836" },
-  { title: "«Нос»", author: "gogol", date: "1836" },
-  { title: "«Мёртвые души»", author: "gogol", date: "1842" },
-  { title: "«Шинель»", author: "gogol", date: "1842" },
-  { title: "«Выбранные места из переписки с друзьями»", author: "gogol", date: "1847" },
-  { title: "«Бедные люди»", author: "dostoevsky", date: "1846" },
-  { title: "«Двойник»", author: "dostoevsky", date: "1846" },
-  { title: "«Белые ночи»", author: "dostoevsky", date: "1848" },
-  { title: "«Записки из Мёртвого дома»", author: "dostoevsky", date: "1860" },
-  { title: "«Униженные и оскорблённые»", author: "dostoevsky", date: "1861" },
-  { title: "«Записки из подполья»", author: "dostoevsky", date: "1864" },
-  { title: "«Преступление и наказание»", author: "dostoevsky", date: "1866" },
-  { title: "«Игрок»", author: "dostoevsky", date: "1866" },
-  { title: "«Идиот»", author: "dostoevsky", date: "1869" },
-  { title: "«Вечный муж»", author: "dostoevsky", date: "1870" },
-  { title: "«Бесы»", author: "dostoevsky", date: "1872" },
-  { title: "«Подросток»", author: "dostoevsky", date: "1875" },
-  { title: "«Кроткая»", author: "dostoevsky", date: "1876" },
-  { title: "«Братья Карамазовы»", author: "dostoevsky", date: "1880" },
-  { title: "«Детство»", author: "tolstoy", date: "1852" },
-  { title: "«Севастопольские рассказы»", author: "tolstoy", date: "1855" },
-  { title: "«Казаки»", author: "tolstoy", date: "1863" },
-  { title: "«Война и мир»", author: "tolstoy", date: "1869" },
-  { title: "«Анна Каренина»", author: "tolstoy", date: "1878" },
-  { title: "«Смерть Ивана Ильича»", author: "tolstoy", date: "1886" },
-  { title: "«Крейцерова соната»", author: "tolstoy", date: "1891" },
-  { title: "«Воскресение»", author: "tolstoy", date: "1899" },
-  { title: "«Хаджи-Мурат»", author: "tolstoy", date: "1912" },
-  { title: "«Пёстрые рассказы»", author: "chekhov", date: "1886" },
-  { title: "«Степь»", author: "chekhov", date: "1888" },
-  { title: "«Скучная история»", author: "chekhov", date: "1889" },
-  { title: "«Палата № 6»", author: "chekhov", date: "1892" },
-  { title: "«Остров Сахалин»", author: "chekhov", date: "1895" },
-  { title: "«Чайка»", author: "chekhov", date: "1896" },
-  { title: "«Дядя Ваня»", author: "chekhov", date: "1897" },
-  { title: "«Человек в футляре»", author: "chekhov", date: "1898" },
-  { title: "«Дама с собачкой»", author: "chekhov", date: "1899" },
-  { title: "«Три сестры»", author: "chekhov", date: "1901" },
-  { title: "«Вишнёвый сад»", author: "chekhov", date: "1904" },
-
-  // --- Джейн Остин (пока без озвучки) ---
-  { title: "«Разум и чувства»",          author: "austen", date: "1811" },
-  { title: "«Гордость и предубеждение»", author: "austen", date: "1813" },
-  { title: "«Мэнсфилд-парк»",            author: "austen", date: "1814" },
-  { title: "«Эмма»",                     author: "austen", date: "1815" },
-  { title: "«Нортенгерское аббатство»",  author: "austen", date: "1817" },
-  { title: "«Доводы рассудка»",          author: "austen", date: "1817" },
-  { title: "«Леди Сьюзен»",              author: "austen", date: "1871" },
-  { title: "«Сэндитон»",                 author: "austen", date: "1925" },
-
-  // --- Брюсов ---
-  { title: "«Последние страницы из дневника женщины»", author: "bryusov", date: "1910",
-    narrator: "Екатерина Егорова", partsCount: 5,
-    cover: "bryusov-poslednie-stranitsy/cover.jpg", link: "bryusov-poslednie-stranitsy/reader.html" },
-
-  // --- Набоков ---
-  { title: "«Стихи»",                           author: "nabokov", date: "1916" },
-  { title: "«Гроздь»",                          author: "nabokov", date: "1922" },
-  { title: "«Горний путь»",                     author: "nabokov", date: "1923" },
-  { title: "«Машенька»",                        author: "nabokov", date: "1926",
-    narrator: "Сергей Чонишвили", partsCount: 17,
-    cover: "nabokov-mashenka/cover.jpg", link: "nabokov-mashenka/reader.html" },
-  { title: "«Король, дама, валет»",             author: "nabokov", date: "1928" },
-  { title: "«Защита Лужина»",                   author: "nabokov", date: "1930" },
-  { title: "«Соглядатай»",                      author: "nabokov", date: "1930" },
-  { title: "«Подвиг»",                          author: "nabokov", date: "1932" },
-  { title: "«Камера обскура»",                  author: "nabokov", date: "1933" },
-  { title: "«Отчаяние»",                        author: "nabokov", date: "1936" },
-  { title: "«Приглашение на казнь»",            author: "nabokov", date: "1938" },
-  { title: "«Дар»",                             author: "nabokov", date: "1938" },
-  { title: "«Истинная жизнь Себастьяна Найта»", author: "nabokov", date: "1941" },
-  { title: "«Николай Гоголь»",                  author: "nabokov", date: "1944" },
-  { title: "«Под знаком незаконнорождённых»",   author: "nabokov", date: "1947" },
-  { title: "«Память, говори»",                  author: "nabokov", date: "1951" },
-  { title: "«Другие берега»",                   author: "nabokov", date: "1954" },
-  { title: "«Лолита»",                          author: "nabokov", date: "1955" },
-  { title: "«Пнин»",                            author: "nabokov", date: "1957" },
-  { title: "«Бледное пламя»",                   author: "nabokov", date: "1962" },
-  { title: "«Ада, или Радости страсти»",        author: "nabokov", date: "1969" },
-  { title: "«Прозрачные вещи»",                 author: "nabokov", date: "1972" },
-  { title: "«Смотри на арлекинов!»",            author: "nabokov", date: "1974" },
-  { title: "«Подлинник Лауры»",                 author: "nabokov", date: "2009" },
-];
+// Данные (авторы и книги) — в файле data.js
 
 const PALETTE = ['#d0a94a', '#5f93b0', '#a26a98', '#6fa56a', '#c4724f', '#7d7fbf', '#4f9d8f', '#b5656e', '#8a8f3c', '#6a7fa8'];
 
@@ -389,6 +273,10 @@ try {
   const o = JSON.parse(localStorage.getItem('booksOrder') || 'null');
   if (o && Array.isArray(o.up) && Array.isArray(o.down)) order = o;
 } catch (e) {}
+let chipOv = {};
+try { chipOv = JSON.parse(localStorage.getItem('booksChips') || '{}') || {}; } catch (e) {}
+function saveChips() { try { localStorage.setItem('booksChips', JSON.stringify(chipOv)); } catch (e) {} }
+function resetChips() { chipOv = {}; saveChips(); renderTimeline(); }
 function saveOrder() { try { localStorage.setItem('booksOrder', JSON.stringify(order)); } catch (e) {} }
 function normalizeOrder() {
   const keys = Object.keys(authors);
@@ -680,31 +568,92 @@ function renderTimeline() {
     }
 
     items.forEach(({ b, p, start, lane, len }) => {
-      const tip = `${b.title} — ${b._d.label}${b.link ? '' : ' (ещё не озвучена)'}`;
-      const dot = put('dot' + (lane < 0 ? ' small' : '') + (b.link ? '' : ' soon-dot'), holder, p, cc(BARH, 0));
+      const tip = `${b.title} — ${b._d.label}${b.link ? '' : ' (ещё не озвучена)'}${b.note ? '\n' + b.note : ''}\n(плашку можно перетащить мышью)`;
+      const showYr = lane >= 0 && scale >= 20;
+      const dot = put('dot' + (lane < 0 ? ' small' : '') + (showYr ? ' yr' : '') + (b.link ? '' : ' soon-dot'), holder, p, cc(BARH, 0));
+      if (showYr) dot.textContent = String(b._d.year).slice(-2).padStart(2, '0');
       dot.title = tip;
       if (lane < 0) {
         dot.onclick = e => { e.stopPropagation(); setScale(scale * 3, p - scrollMain()); };
         return;
       }
       const w = isH() ? CHIP_H : chipW(b);                  // размер плашки поперёк оси
-      const stemLen = STEM + lane * laneH;
-      put('stem', holder, p, cc(HEAD, stemLen), 1, stemLen);
+      const ov = chipOv[bookKey(b)];
+      const dOut = ov ? ov.o : 0, dMain = ov ? ov.dm * scale : 0;
+      const oIn = HEAD + STEM + lane * laneH + dOut;        // внутренний край плашки, отступ наружу от начала дорожки
+      const cStart = start + dMain;
+      const mainSz = isH() ? len : CHIP_H;
+      const crossSz = w;
+      // стебель: от точки до середины плашки поперёк, затем (если плашка сдвинута вдоль) — до её края
+      const stems = [];
+      const midO = oIn + crossSz / 2;
+      const lo = Math.min(HEAD, midO), hi = Math.max(HEAD, midO);
+      if (hi - lo > 0.5) stems.push(put('stem', holder, p, cc(lo, hi - lo), 1, hi - lo));
+      if (p < cStart || p > cStart + mainSz) {
+        const a0 = Math.min(p, p < cStart ? cStart : cStart + mainSz), a1 = Math.max(p, p < cStart ? cStart : cStart + mainSz);
+        stems.push(put('stem', holder, a0, cc(midO, 1), a1 - a0, 1));
+      }
 
       const a = document.createElement(b.link ? 'a' : 'div');
-      a.className = 'chip' + (b.link ? '' : ' soon');
+      a.className = 'chip' + (b.link ? '' : ' soon') + (ov ? ' moved' : '');
       if (b.link) a.href = b.link;
       a.title = tip;
       a.textContent = b.title;
-      placeEl(a, start, cc(HEAD + STEM + lane * laneH, w), null, null);
+      placeEl(a, cStart, cc(oIn, w), null, null);
       if (isH()) { a.style.width = len + 'px'; a.style.height = CHIP_H + 'px'; }
       else { a.style.width = chipW(b) + 'px'; a.style.height = CHIP_H + 'px'; }
+      attachChipDrag(a, b, side, stems);
       holder.appendChild(a);
     });
     holder.style.display = 'contents';
     track.appendChild(holder);
     if (authors[g.key]) attachAuthorDrag(life, g.key, Array.from(holder.children));
   });
+}
+
+// ---------- перетаскивание одной плашки (в любую сторону, в т.ч. через ось) ----------
+function attachChipDrag(chip, b, side, stems) {
+  let drag = null, justDragged = false;
+  chip.addEventListener('click', e => { if (justDragged) { e.preventDefault(); e.stopPropagation(); justDragged = false; } });
+  chip.addEventListener('dragstart', e => e.preventDefault());
+  chip.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+  chip.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.stopPropagation();                                   // не двигать сам холст
+    drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, on: false, id: e.pointerId, timer: null };
+    if (e.pointerType === 'touch') drag.timer = setTimeout(() => { if (drag) begin(); }, 280);
+    chip.setPointerCapture(e.pointerId);
+  });
+  const begin = () => { drag.on = true; chip.classList.add('dragging'); stems.forEach(s => s.style.visibility = 'hidden'); };
+  chip.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (e.pointerType === 'touch') { if (Math.hypot(drag.dx, drag.dy) > 8) { clearTimeout(drag.timer); drag = null; } return; }
+      if (Math.hypot(drag.dx, drag.dy) < 4) return;
+      begin();
+    }
+    chip.style.transform = `translate(${drag.dx}px,${drag.dy}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    const d = drag; drag = null;
+    if (!d.on) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+    const dMain = isH() ? d.dx : d.dy, dCross = isH() ? d.dy : d.dx;
+    const k = bookKey(b), old = chipOv[k] || { o: 0, dm: 0 };
+    const o = old.o + (side === 'down' ? dCross : -dCross), dm = old.dm + dMain / scale;
+    if (Math.abs(o) < 14 && Math.abs(dm * scale) < 14) delete chipOv[k];      // рядом со своим местом — вернуть на место
+    else chipOv[k] = { o: Math.round(o), dm: +dm.toFixed(4) };
+    saveChips();
+    const oldAxis = axisCross;
+    renderTimeline();
+    const shift = axisCross - oldAxis;
+    if (shift) { if (isH()) viewport.scrollTop += shift; else viewport.scrollLeft += shift; }
+  };
+  chip.addEventListener('pointerup', end);
+  chip.addEventListener('pointercancel', end);
 }
 
 // ---------- перетаскивание дорожки автора относительно оси ----------
@@ -837,10 +786,11 @@ function buildPanel() {
   top.className = 'fp-top';
   top.innerHTML = `
     <label><input type="checkbox" id="fpVoiced"> Только озвученные</label>
-    <div class="fp-actions"><button id="fpAll">Показать всё</button><button id="fpNone">Скрыть всё</button></div>`;
+    <div class="fp-actions"><button id="fpAll">Показать всё</button><button id="fpNone">Скрыть всё</button><button id="fpReset" title="Вернуть сдвинутые плашки на места">Вернуть плашки</button></div>`;
   panel.appendChild(top);
   top.querySelector('#fpVoiced').onchange = e => { onlyVoiced = e.target.checked; applyFilter(); };
   top.querySelector('#fpAll').onclick = () => { hiddenAuthors.clear(); hiddenBooks.clear(); onlyVoiced = false; applyFilter(); };
+  top.querySelector('#fpReset').onclick = () => resetChips();
   top.querySelector('#fpNone').onclick = () => { Object.keys(authors).forEach(k => hiddenAuthors.add(k)); applyFilter(); };
 
   const OTHER = 'Другие авторы';
