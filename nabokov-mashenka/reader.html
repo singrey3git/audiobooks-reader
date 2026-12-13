@@ -218,7 +218,7 @@
 // (audio-файлы — в подпапке audio/), поэтому просто подгружаем их по
 // относительным путям, без диалогов выбора файлов.
 const MANIFEST_URL = 'manifest.json';
-const AUDIO_DIR = 'audio/';
+let AUDIO_DIR = 'audio/';   // если в manifest.json есть audio_base — звук берётся оттуда (облачное хранилище)
 
 let manifest = null;
 let currentChapter = -1;
@@ -260,6 +260,7 @@ async function start() {
     const resp = await fetch(MANIFEST_URL);
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     manifest = await resp.json();
+    if (manifest.audio_base) AUDIO_DIR = manifest.audio_base.replace(/\/?$/, '/');
   } catch (e) {
     statusEl.textContent = 'Не удалось загрузить manifest.json: ' + e.message;
     return;
