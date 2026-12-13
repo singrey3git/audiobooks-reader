@@ -8,36 +8,37 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
 <title>Слово живое и мёртвое — читать и слушать</title>
 <style>
-  :root { --bg:#fdfcf9; --line:#ddd; --ink:#222; --muted:#888; --accent:#f0a93c; --sent:#fff0cc; --chip:#ffe08a; }
+  :root { --bg:#fdfcf9; --line:#ddd; --ink:#222; --muted:#888; --chip:#ffe08a; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font-family: sans-serif; background: #ecebe7; color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
+  body { font-family: sans-serif; background: #ecebe7; color: var(--ink); display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
   header { background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 5; }
   header a.back { font-size: 13px; color: var(--muted); text-decoration: none; }
   header a.back:hover { color: #333; }
-  header h1 { font-size: 15px; margin: 0; font-weight: 600; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  select, button { font: inherit; font-size: 13px; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  select, button, input { font: inherit; font-size: 13px; }
   #chapterSel { max-width: 46vw; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; background: #f4f4f4; }
   #status { font-size: 12px; color: #666; margin-left: auto; }
-  #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; position: relative; }
-  .nav { width: 44px; height: 88px; border: 1px solid #ccc; background: var(--bg); border-radius: 10px; cursor: pointer; font-size: 22px; color: #666; flex: none; }
-  .nav:hover { background: #fff; color: #222; }
-  .nav:disabled { opacity: .35; cursor: default; }
-  #pagewrap { position: relative; box-shadow: 0 2px 14px rgba(0,0,0,.25); background: #fff; flex: none; cursor: pointer; touch-action: manipulation; }
-  #pagewrap canvas { display: block; }
-  #ov { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
-  #ov div { position: absolute; border-radius: 2px; }
-  #ov .s { background: #ffe9b0; }
-  #ov .w { background: #f0a93c; }
-  #ov .n { background: #fff7a8; }
-  #follow { position: absolute; right: 18px; bottom: 14px; background: var(--chip); border: 1px solid #e0b84a; border-radius: 16px; padding: 6px 12px; cursor: pointer; display: none; }
-  #bar { background: var(--bg); border-top: 1px solid var(--line); padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  #bar button { padding: 6px 12px; border: 1px solid #ccc; background: #f4f4f4; border-radius: 6px; cursor: pointer; }
+  #stage { flex: 1; min-height: 0; position: relative; }
+  #scroller { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+  #pages { width: max-content; min-width: 100%; display: flex; flex-direction: column; align-items: center; padding: 12px 0 90px; }
+  .pg { position: relative; background: #fff; margin: 0 0 10px; box-shadow: 0 2px 12px rgba(0,0,0,.22); flex: none; cursor: pointer; }
+  .pg canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .pg .ov { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+  .pg .ov div { position: absolute; border-radius: 2px; }
+  .pg .ov .s { background: #ffe9b0; }
+  .pg .ov .w { background: #f0a93c; }
+  #follow { position: absolute; right: 18px; bottom: 14px; background: var(--chip); border: 1px solid #e0b84a; border-radius: 16px; padding: 7px 14px; cursor: pointer; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 4; }
+  #bar { background: var(--bg); border-top: 1px solid var(--line); padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #bar button { padding: 6px 11px; border: 1px solid #ccc; background: #f4f4f4; border-radius: 6px; cursor: pointer; }
   #bar button:hover { background: #fff; }
   #play { min-width: 74px; font-weight: 600; background: var(--chip) !important; border-color: #e0b84a !important; }
-  #seek { flex: 1 1 200px; min-width: 120px; }
+  #seek { flex: 1 1 160px; min-width: 100px; }
   #time { font-size: 12px; color: #555; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
-  #pageInfo { font-size: 12px; color: #555; min-width: 74px; text-align: center; }
+  .grp { display: flex; align-items: center; gap: 4px; }
+  #zoomPct { font-size: 12px; color: #555; min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+  #pgNum { width: 54px; padding: 5px 4px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
+  #pgTotal { font-size: 12px; color: #555; }
   #loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #666; font-size: 14px; }
 </style>
 </head>
@@ -49,9 +50,7 @@
   <span id="status">Загрузка…</span>
 </header>
 <div id="stage">
-  <button class="nav" id="prevPage" title="Предыдущая страница">‹</button>
-  <div id="pagewrap"><canvas id="cv"></canvas><div id="ov"></div></div>
-  <button class="nav" id="nextPage" title="Следующая страница">›</button>
+  <div id="scroller"><div id="pages"></div></div>
   <button id="follow">⤓ К месту чтения</button>
   <div id="loading">Открываю книгу…</div>
 </div>
@@ -65,16 +64,22 @@
     <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option>
     <option value="1.3">1.3×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
   </select>
-  <span id="pageInfo">стр. –</span>
+  <span class="grp" title="Масштаб">
+    <button id="zOut">−</button><span id="zoomPct">100%</span><button id="zIn">+</button><button id="zFit" title="По ширине окна">↔</button>
+  </span>
+  <span class="grp" title="Страница">
+    <button id="prevPage">‹</button><input id="pgNum" type="number" min="1" value="1"><span id="pgTotal">/ –</span><button id="nextPage">›</button>
+  </span>
 </div>
 <audio id="audio" preload="auto"></audio>
 
 <script>
-  window.__stage = 'старт'; window.__showErr = function (m) { var e = document.getElementById('loading'); if (!e) { e = document.createElement('div'); e.id = 'loading'; document.getElementById('stage').appendChild(e); }
+  window.__stage = 'старт';
+  window.__showErr = function (m) { var e = document.getElementById('loading'); if (!e) { e = document.createElement('div'); e.id = 'loading'; document.getElementById('stage').appendChild(e); }
     e.style.cssText = 'position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:80vw;color:#a33;font-size:14px;background:#fff;padding:16px;border:1px solid #e0b0b0;border-radius:8px;z-index:9'; e.textContent = 'Не удалось открыть книгу. Шаг: ' + window.__stage + '. ' + m; };
   window.addEventListener('error', function (e) { window.__showErr((e.message || 'ошибка скрипта') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : '')); });
   window.addEventListener('unhandledrejection', function (e) { window.__showErr(String(e.reason && (e.reason.message || e.reason))); });
-  setTimeout(function () { if (document.getElementById('loading') && /Открываю/.test(document.getElementById('loading').textContent)) window.__showErr('слишком долго. Нажмите Cmd+Shift+R (жёсткое обновление) и подождите ещё.'); }, 20000);
+  setTimeout(function () { var l = document.getElementById('loading'); if (l && /Открываю|Загружаю/.test(l.textContent)) window.__showErr('слишком долго. Нажмите Cmd+Shift+R (жёсткое обновление) и подождите ещё.'); }, 25000);
 </script>
 <script src="lib/pdf.min.js" onerror="window.__stage='загрузка lib/pdf.min.js';window.__showErr('файл библиотеки не загрузился')"></script>
 <script>
@@ -82,19 +87,21 @@
   const MANIFEST_URL = 'manifest.json';
   let AUDIO_DIR = 'audio/';
   const $ = id => document.getElementById(id);
-  const audio = $('audio'), cv = $('cv'), ov = $('ov'), wrap = $('pagewrap');
-  const POS_KEY = 'slovo:pos';
+  const audio = $('audio'), scroller = $('scroller'), pagesEl = $('pages');
+  const POS_KEY = 'slovo:pos', ZOOM_KEY = 'slovo:zoom';
 
-  let manifest, pdfDoc, chapters = [], cur = -1, shown = 0, follow = true, renderTok = 0;
+  let manifest, pdfDoc, chapters = [], cur = -1, follow = true;
   let pageWords = {};                       // стр -> [{ch,i,r:[x0,y0,x1,y1]}]
-  let starts = [];                          // начала слов текущей главы
-  let activeIdx = -1;
+  let activeIdx = -1, progUntil = 0;
+  let zoom = 1, scale = 1, PW = 1, PH = 1, NP = 1, pgEls = [];
 
   /* ---------- вспомогательное ---------- */
   const fmt = s => { s = Math.max(0, s | 0); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, c = s % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(c).padStart(2, '0'); };
   const ABBR = /^(т\.|см\.|напр\.|стр\.|г\.|гг\.|в\.|вв\.|им\.|проф\.|ср\.|т\.е\.|т\.д\.|т\.п\.|др\.|пр\.|ред\.)$/i;
   const isUp = t => { const l = t.replace(/[^A-Za-zА-Яа-яЁё]/g, ''); return l.length > 1 && l === l.toUpperCase(); };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const now = () => performance.now();
 
   function computeSentences(words) {
     const n = words.length, ss = new Int32Array(n), se = new Int32Array(n);
@@ -103,10 +110,10 @@
       const t = words[i][0], nx = i + 1 < n ? words[i + 1][0] : null;
       let end = false;
       if (nx === null || words[i][4]) end = true;
-      else if (isUp(t) && !isUp(nx)) end = true;                       // заголовок
+      else if (isUp(t) && !isUp(nx)) end = true;
       else if (/[.!?…]["»”)\]]*$/.test(t) && !ABBR.test(t) && !/^[А-ЯЁA-Z]\.$/.test(t)) {
         const c = nx.replace(/^["«“(\[]+/, '')[0] || '';
-        if (/[А-ЯЁA-Z0-9—–-]/.test(nx[0]) || /[А-ЯЁA-Z0-9]/.test(c) || nx[0] === '—' ) end = true;
+        if (/[А-ЯЁA-Z0-9—–-]/.test(nx[0]) || /[А-ЯЁA-Z0-9]/.test(c)) end = true;
       }
       if (end) { for (let k = a; k <= i; k++) { ss[k] = a; se[k] = i; } a = i + 1; }
     }
@@ -116,7 +123,7 @@
   /* ---------- загрузка ---------- */
   window.__stage = 'загрузка manifest.json'; $('loading').textContent = 'Загружаю текст и разметку…';
   const resp = await fetch(MANIFEST_URL); if (!resp.ok) throw new Error('manifest.json: HTTP ' + resp.status);
-  manifest = await resp.json(); window.__stage = 'разбор разметки';
+  const manifest0 = await resp.json(); manifest = manifest0; window.__stage = 'разбор разметки';
   if (manifest.audio_base) AUDIO_DIR = manifest.audio_base.replace(/\/?$/, '/');
   chapters = manifest.chapters;
   chapters.forEach((c, ci) => {
@@ -124,58 +131,73 @@
     c.starts = Float64Array.from(c.words, w => w[1]);
     c.words.forEach((w, i) => w[3].forEach(r => { (pageWords[r[0]] = pageWords[r[0]] || []).push({ ch: ci, i, r: [r[1], r[2], r[3], r[4]] }); }));
   });
-  const PW = manifest.page_size[0], PH = manifest.page_size[1], NP = manifest.pages;
+  PW = manifest.page_size[0]; PH = manifest.page_size[1]; NP = manifest.pages;
   if (typeof pdfjsLib === 'undefined') throw new Error('библиотека PDF.js не загрузилась');
   window.__stage = 'открытие PDF'; $('loading').textContent = 'Открываю PDF…';
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href;
-  pdfDoc = await pdfjsLib.getDocument(new URL(manifest.pdf, location.href).href).promise;
-  window.__stage = 'первая страница';
-  $('loading').remove();
+  const pdfDoc0 = await pdfjsLib.getDocument(new URL(manifest.pdf, location.href).href).promise; pdfDoc = pdfDoc0;
+  window.__stage = 'построение страниц';
 
-  // выбор раздела
+  // раздел
   const sel = $('chapterSel'); let grp = null, og = null;
   chapters.forEach((c, i) => {
     if (c.group !== grp) { grp = c.group; og = document.createElement('optgroup'); og.label = grp || ' '; sel.appendChild(og); }
     const o = document.createElement('option'); o.value = i; o.textContent = c.title; og.appendChild(o);
   });
-  sel.onchange = () => loadChapter(+sel.value, 0, audio.paused === false);
+  sel.onchange = () => { follow = true; loadChapter(+sel.value, 0, audio.paused === false); };
 
-  /* ---------- страница ---------- */
-  function fitScale() {
-    const st = $('stage'), navW = 2 * (44 + 8) + 20;
-    const aw = Math.max(200, st.clientWidth - navW), ah = Math.max(200, st.clientHeight - 20);
-    return Math.min(aw / PW, ah / PH);
+  /* ---------- лента страниц ---------- */
+  for (let p = 1; p <= NP; p++) {
+    const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = p;
+    const cv = document.createElement('canvas'); const ov = document.createElement('div'); ov.className = 'ov';
+    d.appendChild(cv); d.appendChild(ov); pagesEl.appendChild(d);
+    pgEls.push(Object.assign(d, { _cv: cv, _ov: ov, _rs: 0, _lit: false }));
   }
-  let curScale = 1;
-  let renderTask = null;
-  async function showPage(p, force) {
-    p = Math.min(NP, Math.max(1, p));
-    if (p === shown && !force && cv.width) { drawHighlight(); return; }
-    shown = p; const tok = ++renderTok;
-    if (renderTask) { try { renderTask.cancel(); } catch (e) {} try { await renderTask.promise; } catch (e) {} renderTask = null; }
-    if (tok !== renderTok) return;
-    const page = await pdfDoc.getPage(p);
-    if (tok !== renderTok) return;
-    curScale = fitScale(); const dpr = window.devicePixelRatio || 1;
-    const vp = page.getViewport({ scale: curScale * dpr });
-    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-    cv.style.width = Math.round(vp.width / dpr) + 'px'; cv.style.height = Math.round(vp.height / dpr) + 'px';
-    wrap.style.width = cv.style.width; wrap.style.height = cv.style.height;
-    drawHighlight();
-    renderTask = page.render({ canvasContext: cv.getContext('2d'), viewport: vp });
-    try { await renderTask.promise; } catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; }
-    renderTask = null;
-    $('pageInfo').textContent = 'стр. ' + Math.max(0, p - manifest.page_offset) + ' / ' + (NP - manifest.page_offset);
-    $('prevPage').disabled = p <= 1; $('nextPage').disabled = p >= NP;
-    updateFollowBtn();
-  }
+  $('loading').remove();
+  $('pgNum').max = NP - manifest.page_offset; $('pgTotal').textContent = '/ ' + (NP - manifest.page_offset);
 
-  function rectsOf(ch, a, b) {                // прямоугольники слов a..b главы ch на показанной странице
-    const out = [], ws = chapters[ch].words;
-    for (let i = a; i <= b; i++) for (const r of ws[i][3]) if (r[0] === shown) out.push([r[1], r[2], r[3], r[4]]);
-    return out;
+  const baseScale = () => Math.min((scroller.clientWidth - 24) / PW, 1.9);
+  const fitZoom = () => 1;
+  function layout() {
+    scale = baseScale() * zoom;
+    const w = PW * scale + 'px', h = PH * scale + 'px';
+    for (const d of pgEls) { d.style.width = w; d.style.height = h; }
+    $('zoomPct').textContent = Math.round(zoom * 100) + '%';
   }
-  function mergeLines(rs) {                   // склеиваем соседние слова одной строки, чтобы не было «дырок» между словами
+  const pitch = () => PH * scale + 10;
+
+  // --- отрисовка видимых страниц (остальные освобождаем: iPad экономит память) ---
+  let busy = false, rtimer = 0;
+  function wantRange(mul) {
+    const st = scroller.scrollTop, H = scroller.clientHeight, t0 = pgEls[0].offsetTop, pt = pitch();
+    const a = Math.floor((st - mul * H - t0) / pt) + 1, b = Math.floor((st + (1 + mul) * H - t0) / pt) + 1;
+    return [clamp(a, 1, NP), clamp(b, 1, NP)];
+  }
+  async function pump() {
+    if (busy) return; busy = true;
+    try {
+      for (;;) {
+        const [a, b] = wantRange(0.6); const dpr = window.devicePixelRatio || 1;
+        const rs = Math.min(scale * dpr, Math.sqrt(12e6 / (PW * PH)));
+        const mid = clamp(Math.round((a + b) / 2), 1, NP);
+        let todo = null, bd = 1e9;
+        for (let p = a; p <= b; p++) { const d = pgEls[p - 1]; if (Math.abs(d._rs - rs) / rs > 0.06 && Math.abs(p - mid) < bd) { bd = Math.abs(p - mid); todo = p; } }
+        // освобождаем далёкие
+        const [fa, fb] = wantRange(2.5);
+        for (let p = 1; p <= NP; p++) if ((p < fa || p > fb) && pgEls[p - 1]._rs) { const c = pgEls[p - 1]._cv; c.width = c.height = 0; pgEls[p - 1]._rs = 0; }
+        if (!todo) break;
+        const d = pgEls[todo - 1], page = await pdfDoc.getPage(todo);
+        const c = d._cv; c.width = Math.round(PW * rs); c.height = Math.round(PH * rs);
+        const vp = page.getViewport({ scale: c.width / PW });
+        try { await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; d._rs = rs; } catch (e) { d._rs = 0; }
+      }
+    } finally { busy = false; }
+  }
+  function scheduleRender(delay) { clearTimeout(rtimer); rtimer = setTimeout(pump, delay || 0); }
+
+  /* ---------- подсветка (в процентах, поэтому не зависит от масштаба) ---------- */
+  function clearHighlight() { for (const d of pgEls) if (d._lit) { d._ov.textContent = ''; d._lit = false; } }
+  function mergeLines(rs) {
     rs.sort((p, q) => (Math.abs(p[1] - q[1]) < 3 ? p[0] - q[0] : p[1] - q[1]));
     const out = [];
     for (const r of rs) {
@@ -186,37 +208,99 @@
     return out;
   }
   function box(cls, r, pad) {
-    const d = document.createElement('div'); d.className = cls; const k = curScale;
-    d.style.left = (r[0] - pad) * k + 'px'; d.style.top = (r[1] - 0.5) * k + 'px';
-    d.style.width = (r[2] - r[0] + 2 * pad) * k + 'px'; d.style.height = (r[3] - r[1] + 1) * k + 'px';
+    const d = document.createElement('div'); d.className = cls;
+    d.style.left = (r[0] - pad) / PW * 100 + '%'; d.style.top = (r[1] - 0.5) / PH * 100 + '%';
+    d.style.width = (r[2] - r[0] + 2 * pad) / PW * 100 + '%'; d.style.height = (r[3] - r[1] + 1) / PH * 100 + '%';
     return d;
   }
   function drawHighlight() {
-    ov.textContent = '';
+    clearHighlight();
     if (cur < 0 || activeIdx < 0) return;
-    const S = chapters[cur].sent;
-    for (const r of mergeLines(rectsOf(cur, S.ss[activeIdx], S.se[activeIdx]))) ov.appendChild(box('s', r, 1));
-    for (const r of rectsOf(cur, activeIdx, activeIdx)) ov.appendChild(box('w', r, 0.6));
+    const ch = chapters[cur], S = ch.sent, byPage = {};
+    for (let i = S.ss[activeIdx]; i <= S.se[activeIdx]; i++) for (const r of ch.words[i][3]) (byPage[r[0]] = byPage[r[0]] || []).push([r[1], r[2], r[3], r[4]]);
+    for (const p in byPage) { const d = pgEls[p - 1]; d._lit = true; for (const r of mergeLines(byPage[p])) d._ov.appendChild(box('s', r, 1)); }
+    for (const r of ch.words[activeIdx][3]) { const d = pgEls[r[0] - 1]; d._lit = true; d._ov.appendChild(box('w', [r[1], r[2], r[3], r[4]], 0.6)); }
+  }
+
+  /* ---------- прокрутка и слежение ---------- */
+  function scrollToY(y, smooth) { progUntil = now() + (smooth ? 900 : 300); scroller.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' }); }
+  function scrollToX(x) { progUntil = now() + 300; scroller.scrollLeft = Math.max(0, x); }
+  function activePos() {
+    if (activeIdx < 0) return null;
+    const r = chapters[cur].words[activeIdx][3][0], d = pgEls[r[0] - 1];
+    return { y: d.offsetTop + r[2] * scale, y1: d.offsetTop + r[4] * scale, x: d.offsetLeft + r[1] * scale, p: r[0] };
+  }
+  function ensureVisible(instant) {
+    const a = activePos(); if (!a) return;
+    const H = scroller.clientHeight, W = scroller.clientWidth, st = scroller.scrollTop, sl = scroller.scrollLeft;
+    if (instant || a.y < st + H * 0.1 || a.y1 > st + H * 0.72) scrollToY(a.y - H * 0.3, !instant);
+    if (pagesEl.offsetWidth > W + 4 && (a.x < sl + 30 || a.x > sl + W - 90)) scrollToX(a.x - W * 0.3);
   }
   function updateFollowBtn() {
-    const w = activeIdx >= 0 ? chapters[cur].words[activeIdx][3][0][0] : 0;
-    $('follow').style.display = (!follow && w && w !== shown) ? 'block' : 'none';
+    const a = activePos(); let off = false;
+    if (a) { const st = scroller.scrollTop, H = scroller.clientHeight; off = a.y1 < st || a.y > st + H; }
+    $('follow').style.display = (!follow && off) ? 'block' : 'none';
   }
+  function curPage() {
+    const t0 = pgEls[0].offsetTop; return clamp(Math.floor((scroller.scrollTop + scroller.clientHeight * 0.4 - t0) / pitch()) + 1, 1, NP);
+  }
+  function updatePageUi() {
+    const p = curPage(); if (document.activeElement !== $('pgNum')) $('pgNum').value = Math.max(1, p - manifest.page_offset);
+  }
+  let sraf = 0;
+  scroller.addEventListener('scroll', () => {
+    if (now() > progUntil && follow) { follow = false; }
+    if (!sraf) sraf = requestAnimationFrame(() => { sraf = 0; scheduleRender(60); updatePageUi(); updateFollowBtn(); });
+  }, { passive: true });
+  function goPage(p, smooth) { follow = false; p = clamp(p, 1, NP); scrollToY(pgEls[p - 1].offsetTop - 6, smooth); updateFollowBtn(); }
+  $('prevPage').onclick = () => goPage(curPage() - 1, true);
+  $('nextPage').onclick = () => goPage(curPage() + 1, true);
+  $('pgNum').onchange = e => goPage((+e.target.value || 1) + manifest.page_offset, false);
+  $('follow').onclick = () => { follow = true; ensureVisible(true); updateFollowBtn(); };
+
+  /* ---------- масштаб ---------- */
+  function setZoom(z, ax, ay) {
+    z = clamp(z, 0.5, 4); if (Math.abs(z - zoom) < 0.001) return;
+    const rect = scroller.getBoundingClientRect(); ax = (ax == null ? rect.left + rect.width / 2 : ax) - rect.left; ay = (ay == null ? rect.top + rect.height / 2 : ay) - rect.top;
+    const y = scroller.scrollTop + ay, pt = pitch(), t0 = pgEls[0].offsetTop;
+    const k = clamp(Math.floor((y - t0) / pt), 0, NP - 1), d = pgEls[k];
+    const fy = (y - d.offsetTop) / (PH * scale), fx = (scroller.scrollLeft + ax - d.offsetLeft) / (PW * scale);
+    zoom = z; progUntil = now() + 600; layout();
+    scroller.scrollTop = d.offsetTop + fy * PH * scale - ay; scroller.scrollLeft = d.offsetLeft + fx * PW * scale - ax;
+    try { localStorage.setItem(ZOOM_KEY, zoom); } catch (e) {}
+    scheduleRender(180); updateFollowBtn();
+  }
+  $('zIn').onclick = () => setZoom(zoom * 1.2); $('zOut').onclick = () => setZoom(zoom / 1.2); $('zFit').onclick = () => { setZoom(1); };
+  scroller.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(zoom * clamp(Math.exp(-e.deltaY * 0.0025), 0.85, 1.18), e.clientX, e.clientY); } }, { passive: false });
+  if ('ongesturechange' in window) {            // Safari (Mac, iPad)
+    let z0 = 1;
+    scroller.addEventListener('gesturestart', e => { e.preventDefault(); z0 = zoom; });
+    scroller.addEventListener('gesturechange', e => { e.preventDefault(); setZoom(z0 * e.scale, e.clientX, e.clientY); });
+    scroller.addEventListener('gestureend', e => e.preventDefault());
+  } else {                                      // Chrome и др. на сенсорных экранах
+    let d0 = 0, z0 = 1;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    scroller.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; } }, { passive: true });
+    scroller.addEventListener('touchmove', e => { if (e.touches.length === 2 && d0) { e.preventDefault(); setZoom(z0 * dist(e.touches) / d0, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); } }, { passive: false });
+    scroller.addEventListener('touchend', () => { d0 = 0; }, { passive: true });
+  }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const a = activePos(); layout(); scheduleRender(0); if (a && follow) ensureVisible(true); }, 150); });
 
   /* ---------- звук ---------- */
   function savePos() { try { localStorage.setItem(POS_KEY, JSON.stringify({ ch: cur, t: audio.currentTime })); } catch (e) {} }
   function loadChapter(ci, t, autoplay) {
-    cur = ci; sel.value = ci; activeIdx = -1;
+    cur = ci; sel.value = ci; activeIdx = -1; clearHighlight();
     audio.src = AUDIO_DIR + chapters[ci].audio_file;
     audio.playbackRate = +$('speed').value;
     audio.addEventListener('loadedmetadata', function f() {
       audio.removeEventListener('loadedmetadata', f);
       if (t) audio.currentTime = t;
       if (autoplay) audio.play().catch(() => {});
-      tick();
+      tick(true);
     });
     audio.load();
-    const fw = chapters[ci].words[0]; if (fw) { follow = true; showPage(fw[3][0][0]); }
+    const fw = chapters[ci].words[0];
+    if (fw && !t) { const p = fw[3][0][0]; scrollToY(pgEls[p - 1].offsetTop + fw[3][0][2] * scale - scroller.clientHeight * 0.3, false); scheduleRender(0); }
     $('status').textContent = chapters[ci].title;
   }
   function findIdx(t) {
@@ -224,18 +308,15 @@
     while (lo <= hi) { const m = (lo + hi) >> 1; if (s[m] <= t + 0.02) { r = m; lo = m + 1; } else hi = m - 1; }
     return r;
   }
-  function tick() {
+  function tick(jump) {
     if (cur < 0) return;
     const t = audio.currentTime; $('time').textContent = fmt(t) + ' / ' + fmt(audio.duration || 0);
     if (audio.duration) $('seek').value = Math.round(t / audio.duration * 1000);
     const i = findIdx(t);
     if (i !== activeIdx) {
-      activeIdx = i;
-      if (i >= 0) {
-        const wp = chapters[cur].words[i][3][0][0];
-        if (follow && wp !== shown) showPage(wp); else drawHighlight();
-        updateFollowBtn();
-      }
+      activeIdx = i; drawHighlight();
+      if (i >= 0 && follow) ensureVisible(jump === true);
+      updateFollowBtn(); scheduleRender(0);
     }
   }
   let raf = 0;
@@ -243,7 +324,7 @@
   audio.addEventListener('play', () => { $('play').textContent = '❚❚ Пауза'; if (!raf) loop(); });
   audio.addEventListener('pause', () => { $('play').textContent = '▶ Play'; tick(); savePos(); });
   audio.addEventListener('timeupdate', () => { if (audio.paused) tick(); });
-  audio.addEventListener('seeked', tick);
+  audio.addEventListener('seeked', () => tick(true));
   audio.addEventListener('ended', () => { if (cur + 1 < chapters.length) loadChapter(cur + 1, 0, true); });
   setInterval(() => { if (!audio.paused) savePos(); }, 4000);
 
@@ -252,25 +333,22 @@
   $('fwd15').onclick = () => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 15); };
   $('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; follow = true; };
   $('speed').onchange = e => { audio.playbackRate = +e.target.value; try { localStorage.setItem('slovo:speed', e.target.value); } catch (x) {} };
-  $('prevPage').onclick = () => { follow = false; showPage(shown - 1); };
-  $('nextPage').onclick = () => { follow = false; showPage(shown + 1); };
-  $('follow').onclick = () => { follow = true; if (activeIdx >= 0) showPage(chapters[cur].words[activeIdx][3][0][0]); updateFollowBtn(); };
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+    const tg = e.target.tagName; if (tg === 'SELECT' || tg === 'INPUT') return;
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
-    else if (e.key === 'ArrowLeft') { follow = false; showPage(shown - 1); }
-    else if (e.key === 'ArrowRight') { follow = false; showPage(shown + 1); }
-    else if (e.key === 'ArrowUp') $('back15').click();
-    else if (e.key === 'ArrowDown') $('fwd15').click();
+    else if (e.key === 'ArrowLeft') { audio.currentTime = Math.max(0, audio.currentTime - 5); }
+    else if (e.key === 'ArrowRight') { audio.currentTime = audio.currentTime + 5; }
+    else if (e.key === '+' || e.key === '=') setZoom(zoom * 1.2); else if (e.key === '-') setZoom(zoom / 1.2);
   });
 
   // клик по слову на странице -> звук с этого слова
-  wrap.addEventListener('click', e => {
-    const b = wrap.getBoundingClientRect(), x = (e.clientX - b.left) / curScale, y = (e.clientY - b.top) / curScale;
+  pagesEl.addEventListener('click', e => {
+    const d = e.target.closest('.pg'); if (!d) return;
+    const p = +d.dataset.p, b = d.getBoundingClientRect(), k = b.width / PW, x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
     let best = null, bd = 1e9;
-    for (const c of (pageWords[shown] || [])) {
+    for (const c of (pageWords[p] || [])) {
       const r = c.r, dx = x < r[0] ? r[0] - x : x > r[2] ? x - r[2] : 0, dy = y < r[1] ? r[1] - y : y > r[3] ? y - r[3] : 0;
-      const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = c; }
+      const dd = Math.hypot(dx, dy); if (dd < bd) { bd = dd; best = c; }
     }
     if (!best || bd > 6) return;
     follow = true;
@@ -279,16 +357,16 @@
     else { audio.currentTime = t; if (audio.paused) audio.play().catch(() => {}); }
   });
 
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => showPage(shown, true), 150); });
-
   /* ---------- старт ---------- */
-  try { const s = localStorage.getItem('slovo:speed'); if (s) { $('speed').value = s; } } catch (e) {}
+  try { const s = localStorage.getItem('slovo:speed'); if (s) $('speed').value = s; const z = parseFloat(localStorage.getItem(ZOOM_KEY)); if (z) zoom = clamp(z, 0.5, 4); } catch (e) {}
+  layout();
   let start = { ch: 0, t: 0 };
   try { const p = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); if (p && chapters[p.ch]) start = p; } catch (e) {}
   const q = new URLSearchParams(location.search);
   if (q.has('ch')) start = { ch: +q.get('ch'), t: +(q.get('t') || 0) };
   loadChapter(start.ch, start.t, false);
-  window.__slovo = { audio, chapters, get shown() { return shown; }, get active() { return activeIdx; }, get cur() { return cur; } };
+  scheduleRender(0); updatePageUi();
+  window.__slovo = { audio, chapters, scroller, get zoom() { return zoom; }, get scale() { return scale; }, get active() { return activeIdx; }, get cur() { return cur; }, get follow() { return follow; }, rendered: () => pgEls.filter(d => d._rs).length, curPage, setZoom, pgEls };
 })();
 </script>
 </body>
