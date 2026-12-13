@@ -69,7 +69,14 @@
 </div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="lib/pdf.min.js"></script>
+<script>
+  window.__stage = 'старт'; window.__showErr = function (m) { var e = document.getElementById('loading'); if (!e) { e = document.createElement('div'); e.id = 'loading'; document.getElementById('stage').appendChild(e); }
+    e.style.cssText = 'position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:80vw;color:#a33;font-size:14px;background:#fff;padding:16px;border:1px solid #e0b0b0;border-radius:8px;z-index:9'; e.textContent = 'Не удалось открыть книгу. Шаг: ' + window.__stage + '. ' + m; };
+  window.addEventListener('error', function (e) { window.__showErr((e.message || 'ошибка скрипта') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { window.__showErr(String(e.reason && (e.reason.message || e.reason))); });
+  setTimeout(function () { if (document.getElementById('loading') && /Открываю/.test(document.getElementById('loading').textContent)) window.__showErr('слишком долго. Нажмите Cmd+Shift+R (жёсткое обновление) и подождите ещё.'); }, 20000);
+</script>
+<script src="lib/pdf.min.js" onerror="window.__stage='загрузка lib/pdf.min.js';window.__showErr('файл библиотеки не загрузился')"></script>
 <script>
 (async function () {
   const MANIFEST_URL = 'manifest.json';
@@ -107,7 +114,9 @@
   }
 
   /* ---------- загрузка ---------- */
-  const resp = await fetch(MANIFEST_URL); manifest = await resp.json();
+  window.__stage = 'загрузка manifest.json'; $('loading').textContent = 'Загружаю текст и разметку…';
+  const resp = await fetch(MANIFEST_URL); if (!resp.ok) throw new Error('manifest.json: HTTP ' + resp.status);
+  manifest = await resp.json(); window.__stage = 'разбор разметки';
   if (manifest.audio_base) AUDIO_DIR = manifest.audio_base.replace(/\/?$/, '/');
   chapters = manifest.chapters;
   chapters.forEach((c, ci) => {
@@ -116,8 +125,11 @@
     c.words.forEach((w, i) => w[3].forEach(r => { (pageWords[r[0]] = pageWords[r[0]] || []).push({ ch: ci, i, r: [r[1], r[2], r[3], r[4]] }); }));
   });
   const PW = manifest.page_size[0], PH = manifest.page_size[1], NP = manifest.pages;
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
-  pdfDoc = await pdfjsLib.getDocument(manifest.pdf).promise;
+  if (typeof pdfjsLib === 'undefined') throw new Error('библиотека PDF.js не загрузилась');
+  window.__stage = 'открытие PDF'; $('loading').textContent = 'Открываю PDF…';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href;
+  pdfDoc = await pdfjsLib.getDocument(new URL(manifest.pdf, location.href).href).promise;
+  window.__stage = 'первая страница';
   $('loading').remove();
 
   // выбор раздела
