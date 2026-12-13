@@ -324,6 +324,40 @@ function consumeByLength(text, words, cursor) {
   return n;
 }
 
+// Границы предложений: возвращает массив «концов» предложений в символах абзаца без пробелов.
+const ABBR_LOWER = new Set(['т', 'д', 'п', 'е', 'г', 'гг', 'им', 'см', 'ср', 'напр', 'проч', 'др', 'пр', 'св', 'стр', 'тов', 'проф', 'акад', 'ул', 'пер', 'ред', 'изд', 'гл', 'ст', 'тыс', 'млн', 'коп', 'руб', 'мл']);
+function sentenceEnds(p) {
+  const ends = [];
+  const re = /[.!?…]+["»”’)\]]*/g;
+  let m;
+  while ((m = re.exec(p)) !== null) {
+    const e = m.index + m[0].length;
+    const rest = p.slice(e);
+    let isBoundary;
+    if (!rest.trim()) {
+      isBoundary = true;                                   // конец абзаца
+    } else if (!/^\s/.test(rest)) {
+      isBoundary = false;                                  // знак внутри слова: «Ч.К.», «<…>»
+    } else {
+      const look = rest.replace(/^\s+/, '').replace(/^(?:[–—-]\s*)?[«"“„(\[]*/, '');
+      const c = look.charAt(0);
+      isBoundary = /[\p{Lu}\d]/u.test(c);                  // дальше с заглавной буквы или цифры
+      if (isBoundary && m[0].charAt(0) === '.') {
+        // не конец: инициалы («А. Я. Чернышевский») и сокращения («т. д.», «см.»)
+        const before = p.slice(0, m.index);
+        const w = (before.match(/([\p{L}]+)$/u) || [, ''])[1];
+        const prevCh = before.charAt(before.length - w.length - 1);
+        if (w.length === 1 && /\p{Lu}/u.test(w) && (prevCh === '' || /[\s«"(–—-]/.test(prevCh))) isBoundary = false;
+        else if (ABBR_LOWER.has(w.toLowerCase()) && w === w.toLowerCase() && m[0] === '.') isBoundary = false;
+      }
+    }
+    if (isBoundary) ends.push(p.slice(0, e).replace(/\s+/g, '').length);
+  }
+  const total = p.replace(/\s+/g, '').length;
+  if (!ends.length || ends[ends.length - 1] < total) ends.push(total);
+  return ends;
+}
+
 function renderBook(paragraphs, words) {
   let cursor = 0;
   let sentenceCounter = 0;
@@ -333,25 +367,22 @@ function renderBook(paragraphs, words) {
     const n = consumeByLength(p, words, cursor);
     const paraEnd = cursor + n;
 
-    const sentenceTexts = p.match(/[^.!?…]+[.!?…]*/g) || [p];
-    let localCursor = cursor;
+    const ends = sentenceEnds(p);
     const sentenceHtmlParts = [];
-
-    for (const sentText of sentenceTexts) {
-      if (localCursor >= paraEnd) break;
-      const sn = Math.min(consumeByLength(sentText, words, localCursor), paraEnd - localCursor);
-      const sentWords = words.slice(localCursor, localCursor + sn);
-      const sid = 's' + sentenceCounter++;
-
-      const wordSpans = sentWords.map((w, i) => {
-        const globalIdx = localCursor + i;
-        wordToSentence[globalIdx] = sid;
-        return `<span class="word" id="w${globalIdx}">${w.word}</span>`;
-      }).join(' ');
-
-      sentenceHtmlParts.push(`<span class="sentence" id="${sid}">${wordSpans}</span>`);
-      localCursor += sn;
+    let si = 0, off = 0, curSid = null, curSpans = [];
+    const flush = () => {
+      if (curSpans.length) sentenceHtmlParts.push(`<span class="sentence" id="${curSid}">${curSpans.join(' ')}</span>`);
+      curSpans = [];
+    };
+    for (let gi = cursor; gi < paraEnd; gi++) {
+      const w = words[gi];
+      while (si < ends.length - 1 && off >= ends[si]) { si++; flush(); curSid = null; }
+      if (!curSid) curSid = 's' + sentenceCounter++;
+      wordToSentence[gi] = curSid;
+      curSpans.push(`<span class="word" id="w${gi}">${w.word}</span>`);
+      off += (w.word || '').replace(/\s+/g, '').length;
     }
+    flush();
 
     cursor = paraEnd;
     const spans = sentenceHtmlParts.join(' ');
