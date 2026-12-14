@@ -15,6 +15,7 @@ const authors = {
   austen:  { name: "Джейн Остин",      born: "1775-12-16", died: "1817-07-18" },
   bryusov: { name: "Валерий Брюсов",   born: "1873-12-13", died: "1924-10-09" },
   nabokov: { name: "Владимир Набоков", born: "1899-04-22", died: "1977-07-02" },
+  gal:     { name: "Нора Галь",        born: "1912-04-27", died: "1991-07-23" },
 };
 
 // Книги: author — ключ из authors; date — год первой публикации
@@ -123,4 +124,9 @@ const books = [
   { title: "«Прозрачные вещи»",                 author: "nabokov", date: "1972" },
   { title: "«Смотри на арлекинов!»",            author: "nabokov", date: "1974" },
   { title: "«Подлинник Лауры»",                 author: "nabokov", date: "2009" },
+
+  // --- Нора Галь ---
+  { title: "«Слово живое и мёртвое»", author: "gal", date: "1972", note: "первое издание — 1972; в читалке — 4-е, дополненное издание 1987",
+    narrator: "Н. Винокурова", partsCount: 32,
+    cover: "gal-slovo-zhivoe-i-mertvoe/cover.jpg", link: "gal-slovo-zhivoe-i-mertvoe/reader.html" },
 ];
