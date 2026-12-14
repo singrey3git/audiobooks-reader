@@ -29,16 +29,50 @@
   .pg .ov .s { background: #ffe9b0; }
   .pg .ov .w { background: #f0a93c; }
   #follow { position: absolute; right: 18px; bottom: 14px; background: var(--chip); border: 1px solid #e0b84a; border-radius: 16px; padding: 7px 14px; cursor: pointer; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 4; }
-  #bar { background: var(--bg); border-top: 1px solid var(--line); padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  #bar button { padding: 6px 11px; border: 1px solid #ccc; background: #f4f4f4; border-radius: 6px; cursor: pointer; }
+  #bar { background: var(--bg); border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+  #bar button { padding: 5px 8px; border: 1px solid #ccc; background: #f4f4f4; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  #bar select { padding: 4px 2px; }
+  #bar > * { flex-shrink: 0; }
   #bar button:hover { background: #fff; }
-  #play { min-width: 74px; font-weight: 600; background: var(--chip) !important; border-color: #e0b84a !important; }
-  #seek { flex: 1 1 160px; min-width: 100px; }
-  #time { font-size: 12px; color: #555; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+  #play { min-width: 70px; font-weight: 600; background: var(--chip) !important; border-color: #e0b84a !important; }
+  #seek { flex: 1 1 40px; min-width: 40px; width: 40px; flex-shrink: 1 !important; }
+  #time { font-size: 12px; color: #555; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .grp { display: flex; align-items: center; gap: 4px; }
   #zoomPct { font-size: 12px; color: #555; min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
-  #pgNum { width: 54px; padding: 5px 4px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
+  #pgNum { width: 46px; padding: 5px 4px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
   #pgTotal { font-size: 12px; color: #555; }
+  @media (max-width: 759px) { #bar { flex-wrap: wrap; } #seek { flex: 1 1 120px; } }
+  @media (max-width: 1099px) { .lbl { display: none; } }
+  #markBtn.on { background: #b9e8a8 !important; border-color: #7cc36a !important; }
+  #notesBtn { position: relative; }
+  #notesBtn .cnt { font-size: 10px; color: #555; margin-left: 2px; }
+  .pg .an { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+  .pg .an .a { position: absolute; border-radius: 2px; }
+  .pg .an .a.n { border-bottom: 1.5px dotted #555; }
+  .pg .an .a.ps { background: rgba(58,123,213,.28); outline: 2px solid #3a7bd5; }
+  .pg .nb { position: absolute; width: 20px; height: 20px; margin-left: -23px; border-radius: 50%; background: #fffdf5; border: 1px solid #c9b66a; color: #8a6d1d; font-size: 12px; line-height: 18px; text-align: center; cursor: pointer; pointer-events: auto; z-index: 3; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  body.marking .pg { cursor: crosshair; }
+  #hint { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #3a3a3a; color: #fff; font-size: 13px; padding: 7px 14px; border-radius: 16px; z-index: 6; display: none; max-width: 90%; text-align: center; }
+  #notePopup { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #ddd; border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.15); padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); z-index: 100; max-width: 720px; margin: 0 auto; }
+  #notePopup.hidden, #notesPanel.hidden { display: none; }
+  #noteQuote { font-size: 13px; color: #666; margin-bottom: 10px; max-height: 3.6em; overflow: hidden; font-style: italic; }
+  #notePopupColors { display: flex; gap: 10px; margin-bottom: 10px; }
+  .colorSwatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .colorSwatch.selected { border-color: #333; }
+  #noteText { width: 100%; min-height: 70px; font: inherit; font-size: 15px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; resize: vertical; }
+  #notePopupButtons { display: flex; gap: 8px; margin-top: 10px; }
+  #notePopupButtons button { font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f4f4f4; cursor: pointer; }
+  #noteSaveBtn { background: #f0a93c !important; border-color: #d99429 !important; font-weight: bold; }
+  #noteDeleteBtn { color: #b33; }
+  #notesPanel { position: fixed; right: 0; top: 0; bottom: 0; width: min(380px, 92vw); background: #fff; border-left: 1px solid #ddd; box-shadow: -4px 0 16px rgba(0,0,0,.15); z-index: 90; display: flex; flex-direction: column; }
+  #notesPanel h2 { font-size: 15px; margin: 0; padding: 12px 14px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  #notesList { overflow: auto; flex: 1; padding: 6px 0 20px; }
+  .ni { padding: 9px 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; font-size: 13px; border-left: 5px solid var(--nc, #b9e8a8); }
+  .ni:hover { background: #faf7ea; }
+  .ni .m { font-size: 11px; color: #999; margin-bottom: 2px; }
+  .ni .q { color: #555; font-style: italic; }
+  .ni .t { margin-top: 3px; white-space: pre-wrap; }
+  #notesEmpty { padding: 20px 14px; color: #888; font-size: 13px; }
   #loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #666; font-size: 14px; }
 </style>
 </head>
@@ -52,6 +86,7 @@
 <div id="stage">
   <div id="scroller"><div id="pages"></div></div>
   <button id="follow">⤓ К месту чтения</button>
+  <div id="hint"></div>
   <div id="loading">Открываю книгу…</div>
 </div>
 <div id="bar">
@@ -64,6 +99,10 @@
     <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option>
     <option value="1.3">1.3×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
   </select>
+  <span class="grp">
+    <button id="markBtn" title="Маркер: отметить фрагмент и добавить заметку">🖊<span class="lbl"> Маркер</span></button>
+    <button id="notesBtn" title="Список заметок">📝<span class="cnt" id="notesCnt"></span></button>
+  </span>
   <span class="grp" title="Масштаб">
     <button id="zOut">−</button><span id="zoomPct">100%</span><button id="zIn">+</button><button id="zFit" title="По ширине окна">↔</button>
   </span>
@@ -72,6 +111,24 @@
   </span>
 </div>
 <audio id="audio" preload="auto"></audio>
+<div id="notePopup" class="hidden">
+  <div id="noteQuote"></div>
+  <div id="notePopupColors">
+    <button class="colorSwatch" data-color="green" style="background:#b9e8a8" title="Зелёный"></button>
+    <button class="colorSwatch" data-color="blue" style="background:#a8d0f2" title="Синий"></button>
+    <button class="colorSwatch" data-color="pink" style="background:#f4b6c8" title="Розовый"></button>
+  </div>
+  <textarea id="noteText" placeholder="Заметка (необязательно) — выделение можно сохранить и пустым"></textarea>
+  <div id="notePopupButtons">
+    <button id="noteSaveBtn" type="button">Сохранить</button>
+    <button id="noteDeleteBtn" type="button">Удалить</button>
+    <button id="noteCancelBtn" type="button">Отмена</button>
+  </div>
+</div>
+<div id="notesPanel" class="hidden">
+  <h2><span>Заметки и выделения</span><button id="notesClose" type="button" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></h2>
+  <div id="notesList"></div>
+</div>
 
 <script>
   window.__stage = 'старт';
@@ -150,8 +207,9 @@
   for (let p = 1; p <= NP; p++) {
     const d = document.createElement('div'); d.className = 'pg'; d.dataset.p = p;
     const cv = document.createElement('canvas'); const ov = document.createElement('div'); ov.className = 'ov';
-    d.appendChild(cv); d.appendChild(ov); pagesEl.appendChild(d);
-    pgEls.push(Object.assign(d, { _cv: cv, _ov: ov, _rs: 0, _lit: false }));
+    const an = document.createElement('div'); an.className = 'an';
+    d.appendChild(cv); d.appendChild(an); d.appendChild(ov); pagesEl.appendChild(d);
+    pgEls.push(Object.assign(d, { _cv: cv, _ov: ov, _an: an, _rs: 0, _lit: false }));
   }
   $('loading').remove();
   $('pgNum').max = NP - manifest.page_offset; $('pgTotal').textContent = '/ ' + (NP - manifest.page_offset);
@@ -197,12 +255,13 @@
 
   /* ---------- подсветка (в процентах, поэтому не зависит от масштаба) ---------- */
   function clearHighlight() { for (const d of pgEls) if (d._lit) { d._ov.textContent = ''; d._lit = false; } }
-  function mergeLines(rs) {
+  function mergeLines(rs, gap) {
+    gap = gap || 40;
     rs.sort((p, q) => (Math.abs(p[1] - q[1]) < 3 ? p[0] - q[0] : p[1] - q[1]));
     const out = [];
     for (const r of rs) {
       const l = out[out.length - 1];
-      if (l && Math.abs(l[1] - r[1]) < 3 && r[0] - l[2] < 40) { l[2] = Math.max(l[2], r[2]); l[1] = Math.min(l[1], r[1]); l[3] = Math.max(l[3], r[3]); }
+      if (l && Math.abs(l[1] - r[1]) < 3 && r[0] - l[2] < gap) { l[2] = Math.max(l[2], r[2]); l[1] = Math.min(l[1], r[1]); l[3] = Math.max(l[3], r[3]); }
       else out.push(r.slice());
     }
     return out;
@@ -334,28 +393,129 @@
   $('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; follow = true; };
   $('speed').onchange = e => { audio.playbackRate = +e.target.value; try { localStorage.setItem('slovo:speed', e.target.value); } catch (x) {} };
   document.addEventListener('keydown', e => {
-    const tg = e.target.tagName; if (tg === 'SELECT' || tg === 'INPUT') return;
+    const tg = e.target.tagName; if (tg === 'SELECT' || tg === 'INPUT' || tg === 'TEXTAREA') return;
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
     else if (e.key === 'ArrowLeft') { audio.currentTime = Math.max(0, audio.currentTime - 5); }
     else if (e.key === 'ArrowRight') { audio.currentTime = audio.currentTime + 5; }
     else if (e.key === '+' || e.key === '=') setZoom(zoom * 1.2); else if (e.key === '-') setZoom(zoom / 1.2);
   });
 
-  // клик по слову на странице -> звук с этого слова
-  pagesEl.addEventListener('click', e => {
-    const d = e.target.closest('.pg'); if (!d) return;
+  // слово под курсором/пальцем
+  function wordAt(e) {
+    const d = e.target.closest && e.target.closest('.pg'); if (!d) return null;
     const p = +d.dataset.p, b = d.getBoundingClientRect(), k = b.width / PW, x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k;
     let best = null, bd = 1e9;
     for (const c of (pageWords[p] || [])) {
       const r = c.r, dx = x < r[0] ? r[0] - x : x > r[2] ? x - r[2] : 0, dy = y < r[1] ? r[1] - y : y > r[3] ? y - r[3] : 0;
       const dd = Math.hypot(dx, dy); if (dd < bd) { bd = dd; best = c; }
     }
-    if (!best || bd > 6) return;
+    return best && bd <= 6 ? best : null;
+  }
+  function seekToWord(best) {
     follow = true;
     const t = chapters[best.ch].words[best.i][1];
     if (best.ch !== cur) loadChapter(best.ch, t, true);
     else { audio.currentTime = t; if (audio.paused) audio.play().catch(() => {}); }
+  }
+
+  /* ---------- маркер и заметки ---------- */
+  const COLORS = { green: '#b9e8a8', blue: '#a8d0f2', pink: '#f4b6c8' };
+  const annKey = ci => 'annotations::slovo-zhivoe::' + chapters[ci].audio_file;
+  let anns = [], markOn = false, pend = null, editing = null, suppressClick = false;
+  try { chapters.forEach((c, ci) => { const l = JSON.parse(localStorage.getItem(annKey(ci)) || '[]'); l.forEach(a => anns.push(Object.assign({ ch: ci }, a))); }); } catch (e) {}
+  function saveAnns(ci) {
+    const l = anns.filter(a => a.ch === ci).map(a => ({ id: a.id, from: a.from, to: a.to, color: a.color, note: a.note }));
+    try { if (l.length) localStorage.setItem(annKey(ci), JSON.stringify(l)); else localStorage.removeItem(annKey(ci)); } catch (e) {}
+  }
+  function annAt(w) { return anns.find(a => a.ch === w.ch && w.i >= a.from && w.i <= a.to) || null; }
+  const quoteOf = a => { const ws = chapters[a.ch].words; let t = ''; for (let i = a.from; i <= Math.min(a.to, a.from + 40); i++) t += (t ? ' ' : '') + ws[i][0]; return t + (a.to > a.from + 40 ? '…' : ''); };
+  function drawAnns() {
+    for (const d of pgEls) if (d._an.firstChild) d._an.textContent = '';
+    const addBoxes = (ch, from, to, cls, color, note, id) => {
+      const ws = chapters[ch].words, byPage = {};
+      for (let i = from; i <= to; i++) for (const r of ws[i][3]) (byPage[r[0]] = byPage[r[0]] || []).push([r[1], r[2], r[3], r[4]]);
+      let first = true;
+      for (const p of Object.keys(byPage).sort((a, b) => a - b)) {
+        const lines = mergeLines(byPage[p], 14);
+        for (const r of lines) { const b = box('a ' + cls + (note ? ' n' : ''), r, 0.8); if (color) b.style.background = color; pgEls[p - 1]._an.appendChild(b); }
+        if (first && note && id) {
+          first = false; const nb = document.createElement('div'); nb.className = 'nb'; nb.textContent = '✎'; nb.title = note;
+          nb.style.left = 'calc(100% - 4px)'; nb.style.top = lines[0][1] / PH * 100 + '%';
+          nb.addEventListener('click', ev => { ev.stopPropagation(); openEditor(anns.find(a => a.id === id)); });
+          pgEls[p - 1]._an.appendChild(nb);
+        }
+      }
+    };
+    for (const a of anns) addBoxes(a.ch, a.from, a.to, '', COLORS[a.color] || COLORS.green, a.note, a.id);
+    if (pend) addBoxes(pend.ch, pend.i, pend.i, 'ps', null, null, null);
+    $('notesCnt').textContent = anns.length ? anns.length : '';
+  }
+  function hint(msg) { const h = $('hint'); if (!msg) { h.style.display = 'none'; return; } h.textContent = msg; h.style.display = 'block'; }
+  function setMark(on) {
+    markOn = on; pend = null; $('markBtn').classList.toggle('on', on); document.body.classList.toggle('marking', on);
+    hint(on ? 'Маркер: нажмите на первое слово фрагмента, затем на последнее' : ''); drawAnns();
+  }
+  $('markBtn').onclick = () => setMark(!markOn);
+  function openEditor(a) {
+    editing = Object.assign({}, a); $('noteQuote').textContent = quoteOf(a);
+    $('noteText').value = a.note || '';
+    document.querySelectorAll('.colorSwatch').forEach(sw => sw.classList.toggle('selected', sw.dataset.color === a.color));
+    $('noteDeleteBtn').style.display = a.isNew ? 'none' : '';
+    $('notePopup').classList.remove('hidden');
+  }
+  function closeEditor() { $('notePopup').classList.add('hidden'); editing = null; }
+  document.querySelectorAll('.colorSwatch').forEach(sw => sw.onclick = () => { if (!editing) return; editing.color = sw.dataset.color; document.querySelectorAll('.colorSwatch').forEach(x => x.classList.toggle('selected', x === sw)); });
+  $('noteSaveBtn').onclick = () => {
+    if (!editing) return; const a = editing; a.note = $('noteText').value.trim(); delete a.isNew;
+    anns = anns.filter(x => x.id !== a.id); anns.push(a); saveAnns(a.ch); closeEditor(); drawAnns(); renderNotesList();
+    if (markOn) { hint('Сохранено ✓'); setTimeout(() => { if (markOn && !pend) hint(''); }, 1800); }
+  };
+  $('noteDeleteBtn').onclick = () => { if (!editing) return; const ci = editing.ch, id = editing.id; anns = anns.filter(x => x.id !== id); saveAnns(ci); closeEditor(); drawAnns(); renderNotesList(); };
+  $('noteCancelBtn').onclick = closeEditor;
+  function newRange(w1, w2) {
+    pend = null;
+    const a = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ch: w1.ch, from: Math.min(w1.i, w2.i), to: Math.max(w1.i, w2.i), color: 'green', note: '', isNew: true };
+    drawAnns(); hint(''); openEditor(a);
+  }
+  // мышь: протяжка от слова до слова
+  let dragW = null;
+  pagesEl.addEventListener('pointerdown', e => { dragW = (markOn && e.pointerType === 'mouse') ? wordAt(e) : null; });
+  pagesEl.addEventListener('pointerup', e => {
+    if (!markOn || e.pointerType !== 'mouse' || !dragW) return;
+    const w = wordAt(e); if (w && w.ch === dragW.ch && w.i !== dragW.i) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 50); newRange(dragW, w); }
+    dragW = null;
   });
+  pagesEl.addEventListener('click', e => {
+    if (suppressClick) return;
+    const w = wordAt(e);
+    if (!markOn) { if (w) seekToWord(w); return; }
+    if (!w) { if (pend) { pend = null; drawAnns(); hint('Маркер: нажмите на первое слово фрагмента, затем на последнее'); } return; }
+    if (!pend) {
+      const a = annAt(w); if (a) { openEditor(a); return; }
+      pend = w; drawAnns(); hint('Теперь нажмите на последнее слово фрагмента (или на то же слово, если оно одно)'); return;
+    }
+    if (pend.ch !== w.ch) { pend = w; drawAnns(); return; }
+    newRange(pend, w);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('notePopup').classList.contains('hidden')) closeEditor(); else if (pend) { pend = null; drawAnns(); } else if (markOn) setMark(false); } });
+  // список заметок
+  function renderNotesList() {
+    const L = $('notesList'); L.textContent = '';
+    if (!anns.length) { const d = document.createElement('div'); d.id = 'notesEmpty'; d.textContent = 'Пока нет заметок. Включите маркер 🖊 и отметьте фрагмент текста.'; L.appendChild(d); return; }
+    const sorted = anns.slice().sort((a, b) => a.ch - b.ch || a.from - b.from);
+    for (const a of sorted) {
+      const d = document.createElement('div'); d.className = 'ni'; d.style.setProperty('--nc', COLORS[a.color] || COLORS.green);
+      const pg = chapters[a.ch].words[a.from][3][0][0] - manifest.page_offset;
+      const m = document.createElement('div'); m.className = 'm'; m.textContent = chapters[a.ch].title + ' · стр. ' + pg;
+      const q = document.createElement('div'); q.className = 'q'; q.textContent = quoteOf(a);
+      d.appendChild(m); d.appendChild(q);
+      if (a.note) { const t = document.createElement('div'); t.className = 't'; t.textContent = a.note; d.appendChild(t); }
+      d.onclick = () => { $('notesPanel').classList.add('hidden'); follow = false; const r = chapters[a.ch].words[a.from][3][0]; scrollToY(pgEls[r[0] - 1].offsetTop + r[2] * scale - scroller.clientHeight * 0.3, true); scheduleRender(0); updateFollowBtn(); };
+      L.appendChild(d);
+    }
+  }
+  $('notesBtn').onclick = () => { renderNotesList(); $('notesPanel').classList.toggle('hidden'); };
+  $('notesClose').onclick = () => $('notesPanel').classList.add('hidden');
 
   /* ---------- старт ---------- */
   try { const s = localStorage.getItem('slovo:speed'); if (s) $('speed').value = s; const z = parseFloat(localStorage.getItem(ZOOM_KEY)); if (z) zoom = clamp(z, 0.5, 4); } catch (e) {}
@@ -365,8 +525,8 @@
   const q = new URLSearchParams(location.search);
   if (q.has('ch')) start = { ch: +q.get('ch'), t: +(q.get('t') || 0) };
   loadChapter(start.ch, start.t, false);
-  scheduleRender(0); updatePageUi();
-  window.__slovo = { audio, chapters, scroller, get zoom() { return zoom; }, get scale() { return scale; }, get active() { return activeIdx; }, get cur() { return cur; }, get follow() { return follow; }, rendered: () => pgEls.filter(d => d._rs).length, curPage, setZoom, pgEls };
+  scheduleRender(0); updatePageUi(); drawAnns();
+  window.__slovo = { audio, chapters, scroller, get zoom() { return zoom; }, get scale() { return scale; }, get active() { return activeIdx; }, get cur() { return cur; }, get follow() { return follow; }, anns: () => anns, rendered: () => pgEls.filter(d => d._rs).length, curPage, setZoom, pgEls };
 })();
 </script>
 </body>
