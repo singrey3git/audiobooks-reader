@@ -301,7 +301,7 @@ function loadChapter(idx) {
   currentChapter = idx;
   currentWordIdx = -1;
   currentSentenceId = null;
-  audioEl.src = AUDIO_DIR + encodeURIComponent(chapter.audio_file);
+  audioEl.src = AUDIO_DIR + encodeURIComponent(chapter.audio_file) + (manifest.audio_v ? '?v=' + manifest.audio_v : '');
   audioEl.playbackRate = parseFloat(document.getElementById('speedSelect').value);
   audioEl.play().catch(() => {});
 
