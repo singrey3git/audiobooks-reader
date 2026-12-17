@@ -349,7 +349,7 @@
   function savePos() { try { localStorage.setItem(POS_KEY, JSON.stringify({ ch: cur, t: audio.currentTime })); } catch (e) {} }
   function loadChapter(ci, t, autoplay) {
     cur = ci; sel.value = ci; activeIdx = -1; clearHighlight();
-    audio.src = AUDIO_DIR + chapters[ci].audio_file;
+    audio.src = AUDIO_DIR + chapters[ci].audio_file + (manifest.audio_v ? '?v=' + manifest.audio_v : '');
     audio.playbackRate = +$('speed').value;
     audio.addEventListener('loadedmetadata', function f() {
       audio.removeEventListener('loadedmetadata', f);
@@ -367,10 +367,11 @@
     while (lo <= hi) { const m = (lo + hi) >> 1; if (s[m] <= t + 0.02) { r = m; lo = m + 1; } else hi = m - 1; }
     return r;
   }
+  let dragSeek = false;
   function tick(jump) {
     if (cur < 0) return;
-    const t = audio.currentTime; $('time').textContent = fmt(t) + ' / ' + fmt(audio.duration || 0);
-    if (audio.duration) $('seek').value = Math.round(t / audio.duration * 1000);
+    const t = audio.currentTime; if (!dragSeek) $('time').textContent = fmt(t) + ' / ' + fmt(audio.duration || 0);
+    if (audio.duration && !dragSeek) $('seek').value = Math.round(t / audio.duration * 1000);
     const i = findIdx(t);
     if (i !== activeIdx) {
       activeIdx = i; drawHighlight();
@@ -390,7 +391,11 @@
   $('play').onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
   $('back15').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 15); };
   $('fwd15').onclick = () => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 15); };
-  $('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; follow = true; };
+  // ползунок: пока тянем — не дёргаем звук на каждый пиксель (на iPad это сбивает позицию), перематываем с паузой в 250 мс и по отпусканию
+  $('seek').addEventListener('pointerdown', () => { dragSeek = true; }); window.addEventListener('pointerup', () => { dragSeek = false; });
+  let seekT = 0; const doSeek = () => { if (audio.duration) audio.currentTime = $('seek').value / 1000 * audio.duration; follow = true; };
+  $('seek').oninput = e => { if (audio.duration) $('time').textContent = fmt(e.target.value / 1000 * audio.duration) + ' / ' + fmt(audio.duration); clearTimeout(seekT); seekT = setTimeout(doSeek, 250); };
+  $('seek').onchange = () => { clearTimeout(seekT); doSeek(); };
   $('speed').onchange = e => { audio.playbackRate = +e.target.value; try { localStorage.setItem('slovo:speed', e.target.value); } catch (x) {} };
   document.addEventListener('keydown', e => {
     const tg = e.target.tagName; if (tg === 'SELECT' || tg === 'INPUT' || tg === 'TEXTAREA') return;
