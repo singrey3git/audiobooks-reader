@@ -266,7 +266,8 @@ async function start() {
     return;
   }
   renderNav();
-  loadChapter(0);
+  const saved = loadPos();
+  if (saved) loadChapter(saved.ch, saved.t, false); else loadChapter(0);
   setControlsCollapsed(true);
 }
 
@@ -291,7 +292,28 @@ function isAside(p) {
   return !/[.!?…]$/.test(p.trim()) && !p.trim().startsWith('—');
 }
 
-function loadChapter(idx) {
+// ---------- Запоминание места, где остановились ----------
+const posKey = () => 'position::' + (manifest?.book_id || location.pathname);
+let restoring = false, lastSavedT = -99;
+function savePos() {
+  if (restoring || currentChapter < 0 || !manifest) return;
+  const t = audioEl.currentTime;
+  if (!isFinite(t)) return;
+  try { localStorage.setItem(posKey(), JSON.stringify({ ch: currentChapter, t: Math.max(0, t - 1.5), at: Date.now() })); lastSavedT = t; } catch (e) {}
+}
+function loadPos() {
+  try {
+    const p = JSON.parse(localStorage.getItem(posKey()) || 'null');
+    if (p && Number.isInteger(p.ch) && p.ch >= 0 && p.ch < manifest.chapters.length && p.t >= 0 && (p.ch > 0 || p.t > 5)) return p;
+  } catch (e) {}
+  return null;
+}
+audioEl.addEventListener('pause', savePos);
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(); });
+window.addEventListener('pagehide', savePos);
+
+function loadChapter(idx, startAt, autoplay) {
+  if (autoplay === undefined) autoplay = true;
   if (idx >= manifest.chapters.length) {
     statusEl.textContent = 'Книга закончена.';
     return;
@@ -303,11 +325,20 @@ function loadChapter(idx) {
   currentSentenceId = null;
   audioEl.src = AUDIO_DIR + encodeURIComponent(chapter.audio_file) + (manifest.audio_v ? '?v=' + manifest.audio_v : '');
   audioEl.playbackRate = parseFloat(document.getElementById('speedSelect').value);
-  audioEl.play().catch(() => {});
+  restoring = startAt > 0;
+  if (startAt > 0) {
+    audioEl.addEventListener('loadedmetadata', () => {
+      audioEl.currentTime = Math.min(startAt, (audioEl.duration || startAt) - 0.5);
+      setTimeout(() => { restoring = false; }, 400);
+    }, { once: true });
+  }
+  if (autoplay) audioEl.play().catch(() => {});
 
   renderBook(chapter.paragraphs || [], chapter.words || []);
   refreshAnnotations();
-  statusEl.textContent = `Часть ${idx + 1} из ${manifest.chapters.length}`;
+  statusEl.textContent = startAt > 0
+    ? `Продолжаем с места, где остановились: часть ${idx + 1}, ${Math.floor(startAt / 60)}:${String(Math.floor(startAt % 60)).padStart(2, '0')} — нажмите ▶`
+    : `Часть ${idx + 1} из ${manifest.chapters.length}`;
 
   document.querySelectorAll('#chapterNav button').forEach(b => b.classList.remove('current'));
   document.getElementById('navbtn' + idx)?.classList.add('current');
@@ -400,6 +431,7 @@ audioEl.addEventListener('timeupdate', function () {
   if (currentChapter < 0) return;
   const words = manifest.chapters[currentChapter].words;
   const t = this.currentTime;
+  if (!restoring && Math.abs(t - lastSavedT) >= 3) savePos();
   const idx = words.findIndex(w => t >= w.start && t < w.end);
   if (idx === -1 || idx === currentWordIdx) return;
   if (currentWordIdx >= 0) document.getElementById('w' + currentWordIdx)?.classList.remove('active');
